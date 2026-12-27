@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "VaultMeta": {
+      "title": "Vault Metadata",
+      "description": "Per-user zero-knowledge encrypted vault header containing PBKDF2 salt, key verifier ciphertext, and encrypted vault settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the vault owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vaultId": {
+          "type": "string",
+          "description": "Unique identifier for the logical vault.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cipher": {
+          "type": "string",
+          "enum": ["AES-256-GCM"],
+          "description": "Symmetric cipher algorithm."
+        },
+        "kdf": {
+          "type": "string",
+          "enum": ["PBKDF2-SHA256"],
+          "description": "Key derivation function."
+        },
+        "iterations": {
+          "type": "integer",
+          "description": "PBKDF2 iteration count (minimum 100000)."
+        },
+        "salt": {
+          "type": "string",
+          "description": "Base64-encoded cryptographic salt shared across user devices.",
+          "minLength": 16,
+          "maxLength": 128
+        },
+        "verifierIv": {
+          "type": "string",
+          "description": "Base64-encoded 12-byte IV for master password verifier.",
+          "minLength": 12,
+          "maxLength": 64
+        },
+        "verifierCipher": {
+          "type": "string",
+          "description": "Base64-encoded AES-256-GCM ciphertext verifying the master password.",
+          "minLength": 16,
+          "maxLength": 512
+        },
+        "settingsIv": {
+          "type": "string",
+          "description": "Base64-encoded 12-byte IV for encrypted vault settings.",
+          "minLength": 12,
+          "maxLength": 64
+        },
+        "settingsCipher": {
+          "type": "string",
+          "description": "Base64-encoded AES-256-GCM ciphertext of VaultSettings.",
+          "minLength": 16,
+          "maxLength": 8192
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "vaultId",
+        "cipher",
+        "kdf",
+        "iterations",
+        "salt",
+        "verifierIv",
+        "verifierCipher",
+        "settingsIv",
+        "settingsCipher",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EncryptedEntry": {
+      "title": "Encrypted Credential Entry",
+      "description": "Single AES-256-GCM encrypted credential record (opaque ciphertext with no plaintext secrets or PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "vaultId": {
+          "type": "string",
+          "description": "ID of the parent vault metadata document.",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "iv": {
+          "type": "string",
+          "description": "Base64-encoded 12-byte random AES-GCM IV.",
+          "minLength": 12,
+          "maxLength": 64
+        },
+        "ciphertext": {
+          "type": "string",
+          "description": "Base64-encoded AES-256-GCM ciphertext of the full CredentialEntry JSON.",
+          "minLength": 16,
+          "maxLength": 65536
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Tombstone flag enabling conflict-free offline deletions across devices."
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonically increasing revision counter per credential entry."
+        },
+        "clientUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Client ISO timestamp of the latest local edit.",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "vaultId",
+        "iv",
+        "ciphertext",
+        "deleted",
+        "revision",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/vaultMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/VaultMeta" },
+      "description": "Stores each user's single zero-knowledge encrypted vault metadata document at metaId='primary'."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/EncryptedEntry" },
+      "description": "Stores each user's individually encrypted credential entries for real-time cross-device sync."
+    }
+  }
+}

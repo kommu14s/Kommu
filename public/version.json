@@ -1,0 +1,10 @@
+{
+  "version": "1.5.2",
+  "date": "2026-12-26",
+  "title": "Automatic Upgrade Prompt on Open",
+  "highlights": [
+    "Automatically checks for new versions when the app opens or returns to the foreground.",
+    "Prompts you with an Accept & Upgrade dialog showing the version change and new features before upgrading in place.",
+    "Shows a one-time summary notice after upgrading to confirm the new version installed."
+  ]
+}
